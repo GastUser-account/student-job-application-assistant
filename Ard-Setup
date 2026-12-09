@@ -1,0 +1,25 @@
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  Wire.begin(SDA_PIN, SCL_PIN);
+
+  // Initialize ADS1115
+  if (!ads.begin(0x48)) {          // default address when ADDR = GND
+    Serial.println("Failed to initialize ADS1115");
+    while (1);
+  }
+  ads.setGain(GAIN_ONE);           // ±4.096V  (good for 0–3V from 150Ω)
+
+  // Initialize RTC
+  if (!rtc.begin()) {
+    Serial.println("Couldn't find DS3231 RTC");
+  }
+
+  if (rtc.lostPower()) {
+    // Set the RTC to the date & time this sketch was compiled
+    rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
+  }
+
+  Serial.println("System ready");
+}
