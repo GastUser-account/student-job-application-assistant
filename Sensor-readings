@@ -1,0 +1,37 @@
+float readCurrent_mA(uint8_t channel) {
+  int16_t adc = ads.readADC_SingleEnded(channel);
+  float voltage = ads.computeVolts(adc);          // voltage across 150Ω
+  float current_mA = (voltage / SHUNT_OHMS) * 1000.0;
+  return current_mA;
+}
+
+float currentToPressure(float current_mA) {
+  // Example linear conversion for 4-20 mA → 0-10 barg (adjust to your sensors!)
+  // 4 mA = 0 barg, 20 mA = 10 barg
+  if (current_mA < 4.0) current_mA = 4.0;
+  if (current_mA > 20.0) current_mA = 20.0;
+
+  float pressure = ((current_mA - 4.0) / 16.0) * 10.0;   // change 10.0 to your max pressure
+  return pressure;
+}
+
+void readSensors() {
+  float current_P1 = readCurrent_mA(0);   // A0
+  float current_P2 = readCurrent_mA(1);   // A1
+
+  float pressure_P1 = currentToPressure(current_P1);
+  float pressure_P2 = currentToPressure(current_P2);
+  float deltaP = pressure_P1 - pressure_P2;
+
+  Serial.print("P1: ");
+  Serial.print(pressure_P1, 2);
+  Serial.print(" barg  |  P2: ");
+  Serial.print(pressure_P2, 2);
+  Serial.print(" barg  |  ΔP: ");
+  Serial.print(deltaP, 2);
+  Serial.println(" barg");
+
+  if (deltaP > 2.5) {
+    Serial.println(">>> ALARM: Differential pressure > 2.5 barg");
+  }
+}
