@@ -1,0 +1,17 @@
+// I2C pins (ESP32 default)
+#define SDA_PIN 21
+#define SCL_PIN 22
+
+// ADS1115
+Adafruit_ADS1115 ads;
+
+// DS3231 RTC
+RTC_DS3231 rtc;
+
+// Shunt resistor value
+const float SHUNT_OHMS = 150.0;
+
+// Optional: Battery voltage divider (example)
+// If you measure battery with a voltage divider on GPIO34
+#define BATTERY_PIN 34
+const float VOLTAGE_DIVIDER_RATIO = 2.0;   // adjust according to your resistors
