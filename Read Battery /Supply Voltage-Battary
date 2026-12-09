@@ -1,0 +1,16 @@
+float readBatteryVoltage() {
+  // Method 1: Simple reading of ESP32 3.3V rail (not accurate for real battery)
+  // Better: use a voltage divider on an ADC pin
+
+  int raw = analogRead(BATTERY_PIN);
+  float voltage = (raw / 4095.0) * 3.3 * VOLTAGE_DIVIDER_RATIO;
+
+  return voltage;
+}
+
+void printBattery() {
+  float bat = readBatteryVoltage();
+  Serial.print("Battery / Supply: ");
+  Serial.print(bat, 2);
+  Serial.println(" V");
+}
